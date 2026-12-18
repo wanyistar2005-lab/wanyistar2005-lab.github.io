@@ -43,6 +43,16 @@ jobs:
           echo "34880b15a7b9008153073f41401cafd57493024e146b9230aa3279b2c1725ad1  english-code-listings.tar.gz" | sha256sum --check
           tar -xzf english-code-listings.tar.gz -C public
 
+      - name: Add research paper and homepage entry
+        shell: bash
+        run: |
+          set -euo pipefail
+          echo "e341dc0fada0b3435528d1b9c50791131191f364845bf4f63f19557938a406b6  public/index.html" | sha256sum --check
+          echo "8857f1040a7509db975b07a5f31153eab2d04a95e73c61ffb4b587cf2ca33010  research-paper.tar.gz" | sha256sum --check
+          tar -xzf research-paper.tar.gz -C public
+          test -s public/research/index.html
+          test -s public/research/Music_Technology_Research.pdf
+
       - uses: actions/configure-pages@v6
 
       - uses: actions/upload-pages-artifact@v5
