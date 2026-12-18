@@ -56,6 +56,31 @@ jobs:
       - name: Use the seven-project homepage
         run: cp index.html public/index.html
 
+      - name: Link each project to the next one in homepage order
+        shell: python
+        run: |
+          from pathlib import Path
+          import re
+
+          home = Path("public/index.html").read_text()
+          order = re.findall(r'<a class="feature-image[^"]*" href="projects/([\w-]+\.html)"', home)
+          projects = Path("public/projects")
+          if len(set(order)) != len(order) or set(order) != {p.name for p in projects.glob("*.html")}:
+              raise ValueError("Expected each project exactly once on the homepage")
+
+          pages = {name: (projects / name).read_text() for name in order}
+          titles = {name: re.search(r"<title>([^<]+?) \| ", page)[1] for name, page in pages.items()}
+          nav = re.compile(r'<a class="next-project" href="([^"]+)">.*?</a>', re.S)
+          for name, target in zip(order, order[1:] + order[:1]):
+              link, = nav.finditer(pages[name])
+              old = link[1]
+              if old != target:
+                  updated = link[0].replace(f'href="{old}"', f'href="{target}"')
+                  updated = updated.replace(f">{titles[old]}<", f">{titles[target]}<")
+                  if f">{titles[target]}<" not in updated:
+                      raise ValueError(f"Missing next project title in {name}")
+                  (projects / name).write_text(pages[name].replace(link[0], updated))
+
       - uses: actions/configure-pages@v6
 
       - uses: actions/upload-pages-artifact@v5
