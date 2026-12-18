@@ -53,6 +53,9 @@ jobs:
           test -s public/research/index.html
           test -s public/research/Music_Technology_Research.pdf
 
+      - name: Use the seven-project homepage
+        run: cp index.html public/index.html
+
       - uses: actions/configure-pages@v6
 
       - uses: actions/upload-pages-artifact@v5
